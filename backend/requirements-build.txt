@@ -1,0 +1,2 @@
+# Build-only dependency for packaging the Windows desktop app (see build_windows.bat).
+pyinstaller>=6.10

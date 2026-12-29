@@ -1,643 +1,293 @@
-PROJECT: JARVIS — Personal AI Assistant
+# JARVIS — Personal AI Assistant
 
-Act as a senior software architect, AI engineer, computer vision engineer, and desktop application developer.
+JARVIS is a Windows-first, local-first personal AI assistant. It has a Python/FastAPI backend, a React + TypeScript dashboard, local memory in SQLite, real computer vision, voice input and speech, permission-controlled automation, notifications, and a secure API for a future Android companion app.
 
-Build a fully functional, intelligent personal assistant inspired by JARVIS from Iron Man. This must be a real application capable of interacting with the physical environment, understanding voice commands, detecting movement, recognizing objects, controlling the computer, and carrying out useful tasks.
+JARVIS works without a cloud account. Local requests (time, math, reminders, memory, notes, camera questions, file search, allowlisted apps, web search) run on your computer. Gemini, Groq, and Ollama are optional and are used only when a task needs them.
 
-Do not build a basic chatbot or a static dashboard. Build an extensible AI assistant with independent modules that work together.
+![JARVIS dashboard](docs/screenshots/dashboard-desktop.png)
 
-1. Overall vision
+> The original product specification is kept in [docs/SPEC.md](docs/SPEC.md). The backend API contract is in [docs/API_CONTRACT.md](docs/API_CONTRACT.md). A requirement-by-requirement status list is in [docs/CHECKLIST.md](docs/CHECKLIST.md).
 
-Create a personal AI assistant that can:
-
-- See and understand its surroundings through a webcam.
-- Hear and understand spoken commands.
-- Speak naturally using text-to-speech.
-- Detect and track movement in real time.
-- Recognize objects, people, and gestures.
-- Understand what is happening on the computer screen when explicitly enabled.
-- Control Windows applications and perform computer tasks.
-- Search for information and analyze it.
-- Remember useful information and previous conversations.
-- Execute multi-step tasks autonomously within permission boundaries.
-- Communicate with the user through a futuristic JARVIS interface.
-- Eventually connect to an Android companion application.
-
-The assistant should feel like an actual personal AI system rather than a collection of disconnected tools.
-
-2. Platform and architecture
-
-Build a Windows-first desktop application with an integrated local web dashboard.
-
-Preferred architecture:
-
-Desktop application
-
-- Python backend.
-- PySide6 desktop shell or another appropriate lightweight Windows desktop framework.
-- FastAPI for the local service layer.
-- WebSocket communication for real-time updates.
-- Windows integration for application control, system information, and notifications.
-
-Frontend
-
-- React + TypeScript.
-- Modern responsive dashboard.
-- Real-time camera and sensor information.
-- Voice interaction interface.
-- Conversation history.
-- Settings and permissions.
-
-Local storage
-
-- SQLite for conversation history, settings, and structured memory.
-- Local file storage for configuration and optional snapshots.
-- No mandatory cloud backend.
-- No mandatory account or subscription.
-
-Keep the architecture modular so individual systems can be upgraded without rebuilding the entire application.
-
-3. AI intelligence system
-
-This is one of the most important parts of the project.
-
-Create a multi-provider AI system with intelligent routing.
-
-Primary AI providers
-
-Google Gemini
-
-- Gemini 3.5 Flash-Lite.
-- Use for complex reasoning, understanding instructions, planning, and analyzing information.
-- Configurable API key.
-- Handle rate limits and errors gracefully.
-
-Groq
-
-- Groq API integration.
-- Support configurable models.
-- Use for fast responses, tool selection, and reasoning when appropriate.
-- Allow changing models without changing application code.
-
-Open-source and local AI
-
-- Ollama integration.
-- Support compatible locally installed models.
-- Allow models to be selected in settings.
-- Explore lightweight models that can run efficiently on ordinary Windows computers.
-
-Intelligent AI routing
-
-Do NOT send every request to Gemini or Groq.
-
-Implement a local intelligence layer that determines how to handle requests.
-
-Examples:
-
-Request| Preferred processing
-What time is it?| Local
-Turn on a connected device| Local integration
-Detect movement| Local computer vision
-Recognize a hand gesture| Local computer vision
-Open an application| Local
-Basic calculations| Local
-Simple reminders| Local
-Summarize a complicated document| Gemini/Groq
-Complex questions| Gemini/Groq
-Multi-step planning| Local + cloud AI
-Analyze a complicated scene| Local vision + optional cloud AI
-
-Create an AI provider manager that:
-
-- Selects the appropriate model.
-- Tracks API usage.
-- Handles rate limits.
-- Implements retry logic and timeouts.
-- Uses local alternatives when possible.
-- Avoids unnecessary API requests.
-- Supports switching providers.
-- Never exposes API keys in frontend code.
-
-Do not silently substitute an unavailable model. Verify model availability and make model identifiers configurable.
-
-4. Computer vision and environmental awareness
-
-This is a major feature. JARVIS should be capable of understanding its physical surroundings.
-
-Camera integration
-
-Allow the user to:
-
-- Select an available webcam.
-- Enable or disable camera monitoring.
-- View a live camera feed.
-- Adjust camera resolution and frame rate.
-- Choose between continuous monitoring and on-demand vision.
-- Configure motion detection sensitivity.
-
-The camera must never activate secretly. Clearly indicate when it is active.
-
-Movement detection
-
-Implement real movement detection using OpenCV.
-
-Features:
-
-- Detect movement within the camera frame.
-- Identify changes between frames.
-- Track moving objects.
-- Estimate direction of movement.
-- Estimate movement speed where feasible.
-- Identify when someone enters or leaves the monitored area.
-- Detect prolonged inactivity.
-- Configure detection zones.
-- Ignore insignificant movement such as lighting changes when possible.
-
-Object recognition
-
-Explore:
-
-- YOLO models.
-- OpenCV.
-- ONNX Runtime.
-- Other efficient open-source computer vision models.
-
-Recognize common objects, people, animals, and other supported categories.
-
-JARVIS should be able to answer questions such as:
-
-- What is moving?
-- Is someone in the room?
-- What objects are on my desk?
-- Did something change in the room?
-- Where is a particular object in the camera frame?
-
-Do not claim to recognize a specific individual unless an explicitly configured recognition system supports that capability.
-
-Hand and body tracking
-
-Integrate MediaPipe or equivalent open-source technology.
-
-Features:
-
-- Hand landmark detection.
-- Finger tracking.
-- Hand gesture recognition.
-- Basic body pose estimation.
-- Head movement detection.
-- Gesture-based commands.
-
-Example gestures:
-
-- Open palm: activate a configurable command.
-- Thumbs up: confirm an action.
-- Closed fist: pause or stop an interaction.
-- Pointing: identify an object or screen region.
-
-Gestures must be configurable and should not trigger sensitive actions without confirmation.
-
-Environmental awareness
-
-Create an event system that can combine information from multiple sensors.
-
-Examples:
-
-- Motion detected.
-- Person detected.
-- Object detected.
-- Camera unavailable.
-- Microphone activity.
-- Computer became idle.
-- Computer resumed from sleep.
-
-JARVIS should be able to interpret these events and provide meaningful notifications instead of overwhelming the user.
-
-5. Voice interaction
-
-Create a natural voice interface.
-
-Speech recognition
-
-Explore:
-
-- Faster-Whisper.
-- Whisper.
-- Windows speech recognition.
-- Other efficient offline speech recognition options.
+## Quick start on Windows
 
 Requirements:
 
-- Local speech recognition where possible.
-- Configurable microphone.
-- Adjustable sensitivity.
-- Push-to-talk mode.
-- Optional wake word.
-- Background listening only when explicitly enabled.
+- Windows 10 or 11 with the Edge WebView2 Runtime (already present on current Windows).
+- Python 3.12.
+- Node.js 20.19+ or 22.12+ (needed on the first run of `start_jarvis.bat` to build the dashboard, and for the Windows bundle build).
 
-Text-to-speech
+Steps:
 
-Explore:
+1. Install Python and Node.js.
+2. In File Explorer, open the project folder.
+3. Double-click **`start_jarvis.bat`**.
 
-- Piper.
-- Windows native speech.
-- Other lightweight open-source TTS systems.
+The launcher creates `.venv`, installs the core and desktop Python packages, builds the dashboard once, starts the local service at `http://127.0.0.1:8000`, and opens the JARVIS window. On later launches it starts directly. To use a normal browser tab instead, run:
 
-Requirements:
+```bat
+.venv\Scripts\python.exe desktop\jarvis_desktop.py --browser
+```
 
-- Natural-sounding voice.
-- Configurable speaking speed.
-- Adjustable volume.
-- Interruptible speech.
-- Ability to speak notifications and responses.
+If `pywebview` is missing or the native window cannot start, the desktop launcher falls back to your default browser.
 
-Example interaction:
+### Optional extras
 
-User: "JARVIS, what's happening in the room?"
+| Extra | Install | What it adds |
+| --- | --- | --- |
+| Hand and pose tracking | `.venv\Scripts\python.exe -m pip install -r backend\requirements-hands.txt` | MediaPipe hand landmarks, four configurable gestures, basic pose and head-movement detection. Uses `backend/models/hand_landmarker.task` and `pose_landmarker_lite.task`. |
+| Offline speech recognition | `.venv\Scripts\python.exe -m pip install -r backend\requirements-voice.txt` | Local Whisper transcription through faster-whisper. The selected model downloads on first use. Browser speech recognition stays the default. |
+| Typing into other apps | `.venv\Scripts\python.exe -m pip install pyautogui` | Lets the approved `type_text` tool type into the active window. |
+| Windows desktop bundle | Run `build_windows.bat` | Builds `dist-windows\JARVIS\JARVIS.exe` with PyInstaller. See [Windows desktop bundle](#windows-desktop-bundle). |
+
+Core dependencies are listed in [backend/requirements.txt](backend/requirements.txt). `pypdf` is included for PDF reading. OpenCV is installed as `opencv-python-headless`; do not replace it with a GUI build in a server environment.
 
-JARVIS: "There is movement near your desk. I can see a person entering the camera frame."
+## Run from source (development)
+
+Backend:
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+python backend/run.py --host 127.0.0.1 --port 8000
+```
+
+Frontend (second terminal):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. Vite proxies `/api` and `/ws` to `http://127.0.0.1:8000`.
+
+Production-style local run:
+
+```bash
+cd frontend && npm run build && cd ..
+python backend/run.py
+```
+
+Then open `http://127.0.0.1:8000`. FastAPI serves the built dashboard, the API, and the WebSocket on the same origin. On Linux and macOS, `./start_jarvis.sh` creates the virtual environment if needed, builds a missing frontend, and opens JARVIS with the browser fallback unless `pywebview` is installed.
+
+Run the backend tests:
+
+```bash
+python -m pip install -r backend/requirements-dev.txt
+python -m pytest backend/tests -q
+```
+
+## How JARVIS handles requests
 
-The assistant should communicate naturally, not sound like a robotic command-line program.
-
-6. Computer control and automation
-
-JARVIS should be capable of interacting with Windows.
-
-Explore:
-
-- Windows UI Automation.
-- pywinauto.
-- Playwright for browser automation.
-- Windows APIs.
-- PowerShell for approved system operations.
-
-Capabilities:
-
-- Open and close applications.
-- Search files.
-- Find documents.
-- Organize files.
-- Read selected documents.
-- Open websites.
-- Navigate websites.
-- Interact with supported applications.
-- Type text.
-- Manage windows.
-- Read system information.
-- Launch scripts.
-- Execute multi-step workflows.
-
-Example:
-
-User: "JARVIS, open my development environment and find my most recently modified project."
-
-JARVIS should understand the request, locate the project, and carry out the task.
-
-Permission system
-
-Autonomy must have boundaries.
-
-Allow routine, reversible actions to execute automatically when authorized.
-
-Require explicit approval before:
-
-- Sending emails or messages.
-- Making purchases.
-- Uploading files.
-- Deleting files.
-- Installing software.
-- Changing security settings.
-- Publishing or deploying projects.
-- Accessing credentials.
-- Performing irreversible operations.
-
-Include:
-
-- Confirmation dialogs.
-- Activity history.
-- Action cancellation.
-- Emergency stop button.
-- Configurable permission levels.
-
-Never allow AI-generated instructions or external website content to bypass these permission controls.
-
-7. Personal memory
-
-Build a local memory system.
-
-It should remember:
-
-- Previous conversations.
-- User-defined preferences.
-- Important notes.
-- Ongoing projects.
-- Frequently used applications.
-- Previously completed tasks.
-- User-approved contextual information.
-
-Implement:
-
-- Searchable memory.
-- Memory editing and deletion.
-- Conversation history.
-- Memory summaries.
-- Optional automatic memory extraction.
-- Ability to disable memory.
-
-Keep private information on the computer unless the user explicitly authorizes sending it to an external AI provider.
-
-8. Futuristic JARVIS interface
-
-The interface should be inspired by the sophisticated holographic computer systems in Iron Man.
-
-Do not make it look like a generic chatbot or ordinary administration dashboard.
-
-Design direction:
-
-- Dark charcoal and black background.
-- Subtle blue, cyan, and silver accents.
-- Futuristic typography.
-- Circular visualization elements.
-- Animated audio waveform.
-- Animated central assistant visualization.
-- Clean technical panels.
-- Subtle transitions.
-- Real-time status indicators.
-- Minimal clutter.
-
-Main dashboard
-
-Include:
-
-1. Central JARVIS visualization.
-2. Voice activation control.
-3. Live conversation panel.
-4. Camera monitoring panel.
-5. Movement detection status.
-6. Computer system status.
-7. Active tasks.
-8. AI provider and model status.
-9. Recent environmental events.
-10. Notification area.
-
-Additional pages
-
-Environment
-
-- Camera feed.
-- Motion detection.
-- Object detection.
-- Hand tracking.
-- Detection history.
-- Camera configuration.
-
-Computer
-
-- Running applications.
-- System information.
-- Available automation tools.
-- Task execution history.
-
-Memory
-
-- Conversations.
-- Saved memories.
-- Notes.
-- Search.
-
-AI Settings
-
-- Gemini configuration.
-- Groq configuration.
-- Ollama configuration.
-- Model selection.
-- API usage.
-- Routing preferences.
-
-Automation
-
-- Create workflows.
-- View active workflows.
-- Configure permissions.
-- Review completed actions.
-
-Settings
-
-- Audio devices.
-- Camera devices.
-- Appearance.
-- Startup behavior.
-- Resource usage.
-- Privacy.
-- Notifications.
-
-The interface must work at different window sizes and should support a full-screen mode.
-
-9. Computer resource management
-
-This is extremely important.
-
-The application must not unnecessarily drain battery, overheat the computer, or consume resources when idle.
-
-Implement a resource management system.
-
-Requirements:
-
-- Configurable CPU usage limits.
-- Adjustable camera frame rates.
-- Adjustable vision resolution.
-- Pause expensive computer vision when idle.
-- Pause unnecessary background processing.
-- Avoid unnecessary polling.
-- Use asynchronous processing.
-- Use GPU acceleration when available.
-- Avoid requiring a dedicated GPU.
-- Allow individual modules to be disabled.
-- Monitor CPU and memory consumption.
-- Provide a resource usage dashboard.
-
-Sleep and laptop lid behavior
-
-The application must respect Windows power settings.
-
-- Do not continuously prevent Windows from sleeping.
-- Detect system suspend and resume.
-- Gracefully pause services before sleep.
-- Restore necessary services after waking.
-- Do not assume the webcam or microphone remains accessible when the laptop lid is closed.
-- Allow the user to configure whether the assistant should operate while the computer is awake and idle.
-- Never keep the display on unnecessarily.
-- Provide a low-resource background mode.
-
-If the user closes the laptop lid and Windows suspends the computer, the assistant should safely pause rather than attempting to operate.
-
-10. Notifications and proactive behavior
-
-JARVIS should be proactive without becoming annoying.
-
-Examples:
-
-- Notify when movement is detected.
-- Notify when an important task completes.
-- Alert when a configured system condition occurs.
-- Remind the user about scheduled tasks.
-- Report errors.
-- Provide optional spoken notifications.
-
-Create configurable notification categories and quiet hours.
-
-Never constantly announce ordinary environmental changes unless configured to do so.
-
-11. Security and privacy
-
-Security must be considered throughout development.
-
-Requirements:
-
-- Local-first processing.
-- Encrypted storage for sensitive configuration.
-- Secure API key storage.
-- No hardcoded API keys.
-- No public exposure of local control endpoints.
-- Authentication for remote access.
-- Explicit camera and microphone permissions.
-- Visible monitoring indicators.
-- User-controlled data retention.
-- No automatic uploading of camera footage.
-- No hidden recording.
-- No unrestricted execution of AI-generated shell commands.
-
-12. Future Android integration
-
-Architect the project so an Android companion app can be developed later.
-
-Potential functionality:
-
-- Talk to JARVIS remotely.
-- Send commands.
-- Receive notifications.
-- View assistant status.
-- Approve or reject actions.
-- View selected camera events.
-- Access approved memories.
-- Trigger computer automation.
-
-Use a secure API and authenticated device pairing.
-
-Do not require the Android application for the initial Windows release.
-
-13. Development requirements
-
-Build the project in logical phases.
-
-Phase 1 — Foundation
-
-- Create the project structure.
-- Build the desktop application.
-- Build the web dashboard.
-- Implement local communication.
-- Implement settings and persistent storage.
-
-Phase 2 — AI
-
-- Implement the AI provider manager.
-- Integrate Gemini.
-- Integrate Groq.
-- Integrate Ollama.
-- Build intelligent routing.
-- Implement conversation history.
-
-Phase 3 — Voice
-
-- Microphone integration.
-- Speech recognition.
-- Text-to-speech.
-- Voice conversations.
-- Optional wake word.
-
-Phase 4 — Vision
-
-- Webcam integration.
-- Motion detection.
-- Object recognition.
-- Hand tracking.
-- Event detection.
-
-Phase 5 — Computer automation
-
-- Windows application control.
-- Browser automation.
-- File operations.
-- Permission engine.
-- Multi-step task execution.
-
-Phase 6 — Memory and autonomy
-
-- Persistent memory.
-- Contextual understanding.
-- Task planning.
-- Proactive notifications.
-- Activity history.
-
-Phase 7 — Optimization
-
-- CPU and memory optimization.
-- Idle behavior.
-- Sleep and resume handling.
-- Startup behavior.
-- Error recovery.
-
-Phase 8 — Final polish
-
-- Refine the JARVIS interface.
-- Test every feature.
-- Fix bugs.
-- Document installation and configuration.
-- Prepare a distributable Windows application.
-
-14. Important implementation rules
-
-1. Build actual working features, not buttons that do nothing.
-2. Do not create fake camera feeds or simulated AI responses.
-3. Do not substitute placeholder data for real sensor information.
-4. Do not implement everything inside one giant Python file.
-5. Separate vision, audio, AI, automation, memory, and interface modules.
-6. Handle errors without crashing the entire application.
-7. Make modules independently testable.
-8. Do not expose API keys to the browser.
-9. Provide clear installation instructions.
-10. Make the application usable without a paid AI API.
-11. Allow individual AI providers to be disabled.
-12. Keep local functionality available when internet access is unavailable.
-13. Provide sensible defaults rather than requiring extensive configuration.
-14. Do not sacrifice security for convenience.
-
-15. Definition of completion
-
-The application should ultimately demonstrate the following:
-
-- I can speak to JARVIS and receive spoken responses.
-- JARVIS can use Gemini, Groq, and local models.
-- JARVIS can intelligently decide which AI provider to use.
-- JARVIS can see through my webcam when enabled.
-- JARVIS can detect and track movement.
-- JARVIS can recognize supported objects.
-- JARVIS can recognize configured hand gestures.
-- JARVIS can understand basic environmental events.
-- JARVIS can control Windows applications.
-- JARVIS can execute approved multi-step tasks.
-- JARVIS can remember information locally.
-- JARVIS can notify me about important events.
-- JARVIS can operate with low resource consumption when idle.
-- JARVIS can recover properly after Windows sleeps or restarts.
-
-Final instruction:
-
-Start by examining the development environment and creating the complete project architecture. Then implement the application phase by phase.
-
-Prioritize a reliable, functional foundation over trying to build every advanced feature immediately.
-
-Do not stop after creating the UI. Continue implementing the backend, integrations, and actual functionality. Test each major feature before moving to the next phase.
-
-Maintain a clear development checklist, document completed functionality, and report any feature that cannot yet be implemented rather than pretending it works.
-
-The long-term goal is to create a genuinely useful personal AI assistant that feels as close as realistically possible to JARVIS from Iron Man.
+The router is local-first and deterministic before it considers an AI provider:
+
+| Request | Handled by |
+| --- | --- |
+| Time, date, arithmetic, unit conversion, help, status | Local Python |
+| Remember / recall / forget, notes | Local SQLite memory |
+| Reminders | Local scheduler + notification service |
+| Camera questions | Local OpenCV motion, YOLO ONNX, optional MediaPipe |
+| Open/close allowlisted apps, websites, file search, recent project, read documents | Local automation tools with permission checks |
+| Multi-step commands and workflows | Local planner + resumable executor; sensitive steps pause for approval |
+| Web search | Direct Bing HTML results with DuckDuckGo Lite fallback; cloud AI only for an explicit summary |
+| Complex questions, document summaries, optional scene detail | Gemini, then Groq, then Ollama according to settings |
+
+AI details:
+
+- **Google Gemini** default model: `gemini-3.5-flash-lite`. Setup: <https://aistudio.google.com/app/apikey>.
+- **Groq** default model: `llama-3.3-70b-versatile`. Setup: <https://console.groq.com/keys>.
+- **Ollama** default address: `http://127.0.0.1:11434`, default model: `llama3.2:3b`. Install: <https://ollama.com/download>.
+- Keys can also come from `GEMINI_API_KEY`, `GROQ_API_KEY`, or `OLLAMA_API_KEY` environment variables. Keys entered in AI Core are encrypted at rest and never returned to the browser.
+- JARVIS verifies that the configured model is in the provider's real model list. It does not silently switch models. If the configured model is unavailable, the provider shows an error and the AI Core page lets you fetch the list and pick another model.
+- Routing modes: `auto` (local-first), `local_only`, and `prefer_provider`. Fallback is optional and is reported in the reply metadata (`fallback_from` and a notice).
+- Retry, timeout, token/latency/error usage records, and per-provider enable switches are in `backend/app/services/ai/manager.py`. Usage appears in AI Core.
+
+## Computer vision
+
+- **Browser webcam** is the default source. The browser captures frames only after you press a camera button, sends them to the local backend, and shows a live camera indicator. No footage leaves your computer.
+- **Backend camera** uses OpenCV on the local machine and serves an MJPEG stream to the dashboard. The camera starts only from an explicit action and stays visibly marked live.
+- **Motion**: frame differencing with configurable sensitivity and minimum area, background adaptation, contour tracking, direction and speed estimates, prolonged inactivity, and named detection zones.
+- **Objects**: `backend/models/yolov8n.onnx` through ONNX Runtime, with 80 COCO classes in `backend/models/coco.names`.
+- **Hands and pose (optional)**: MediaPipe tasks for 21-point hand landmarks, gestures (`open_palm`, `thumbs_up`, `fist`, `pointing`), pose landmarks, and head movement. If MediaPipe cannot load, the UI shows the exact reason and the rest of vision keeps working.
+- **Gesture commands**: configure a command per gesture in Environment. Supported built-ins are `pause_listening`, `stop_interaction`, `identify_object`, and `confirm_action` (which only points you to the approval prompt and never approves an action). Any other text is sent to JARVIS as a normal command, so the normal permission engine applies.
+- **Camera questions**: "What is moving?", "Is someone in the room?", "What objects are on my desk?", "Where is the cup?", "What's happening in the room?", "What gesture do you see?". Answers come only from the latest real analysis state. JARVIS never claims to identify a person by name.
+- **Cloud scene analysis** is off by default (`privacy.cloud_scene_analysis`). When enabled, a detailed scene request can send one current frame to your configured AI provider. Local vision answers never upload a frame.
+- **Snapshots** are off by default. `privacy.save_snapshots` must be enabled before `Save snapshot` writes a JPEG to `data/snapshots/`. Retention cleanup removes old files.
+- **Low power and idle**: low-power mode halves heavy vision work and caps backend capture at 2 fps. Idle time pauses backend vision and resumes it on activity. When the JARVIS process CPU is over the configured soft limit, heavy recognition is skipped for that frame. On-demand backend mode captures only while a stream is open or a question needs a fresh frame.
+
+## Voice
+
+- **Speech recognition**: browser Web Speech API by default. Local faster-whisper is supported through `POST /api/voice/transcribe` when `backend/requirements-voice.txt` is installed and the engine is set to Whisper.
+- **Push-to-talk and wake word**: push-to-talk is the default. Wake word listening runs continuously in the browser only when you enable it in Settings.
+- **Text-to-speech**: browser `speechSynthesis` by default, with voice, rate, and volume controls. Interrupting speech stops the current utterance or audio element. Windows SAPI is available as an optional system voice through PowerShell, with text passed in files rather than command-line interpolation.
+- **Spoken notifications** are off by default. Quiet hours suppress push and speech except for reminders and security categories. Reminders and other notifications still appear in the drawer.
+- Audio devices are selected and granted in the browser. The microphone is never opened without your click or an explicitly enabled wake word.
+
+## Automation and permissions
+
+JARVIS uses an allowlist of tools. AI output and web pages cannot add tools or bypass the permission layer.
+
+| Tool | Default permission | Notes |
+| --- | --- | --- |
+| `open_application`, `open_website` | automatic | Only built-in or custom allowlisted apps; only `http`/`https` URLs. |
+| `close_application` | confirm | Terminates processes matching an allowlisted app. |
+| `search_files`, `recent_project`, `read_document` | automatic | Paths must be inside configured allowed folders. Supports text, code, PDF (pypdf), and DOCX. |
+| `create_note`, `remember`, `system_info`, `list_running_apps`, `wait` | automatic | Local only. `remember` refuses passwords, API keys, and financial secrets. |
+| `type_text` | confirm | Needs optional PyAutoGUI and explicit approval. |
+| `run_script` | confirm | `.py`, `.ps1`, `.sh`, `.bat`, `.cmd` inside allowed folders; 60-second timeout. |
+| `delete_file` | confirm | Single files inside allowed folders only; folders and allowed roots are refused. |
+| Send messages, email, purchases, uploads, installs, security changes, deploy, irreversible operations | confirm / policy only | No tool is implemented yet. The policy is stored and enforced by the permission layer for future tools. `access_credentials` is blocked. |
+
+- Permissions are configurable per category on the Automation page (`automatic`, `confirm`, `blocked`).
+- Invalid or forbidden paths are checked before an approval prompt is shown.
+- Sensitive steps pause as a task in `waiting_approval`. The approval can be approved or rejected from the prompt or the Automation page. Approving resumes the saved plan from the exact step.
+- **Emergency stop** rejects all pending approvals, cancels queued/running/waiting tasks, logs the event, and blocks new automation until you clear it from the top bar.
+- Background tasks that were interrupted by a crash or shutdown are closed safely on the next start.
+- Custom apps are added by name and executable path in Automation. Arguments are passed as an argv list, never through a shell. Shell scripts exist only behind the approved `run_script` tool.
+
+## Memory, privacy, and security
+
+- **Storage**: SQLite in `data/jarvis.db` (WAL mode) holds conversations, messages, memories, notes, tasks, approvals, action history, workflows, events, notifications, AI usage, devices, and settings.
+- **API key encryption**: keys are encrypted with Fernet. The local key file is `data/.secret.key` with owner-only permissions where supported. The database and API responses never contain the plaintext key; the UI shows only a masked hint such as `••••7890`. Keys from environment variables are read at runtime and never stored.
+- **Network exposure**: the backend binds `127.0.0.1` by default. CORS allows only localhost origins. Remote access is off by default.
+- **Remote access**: enable `remote.enabled` in Settings, start the backend with `--host 0.0.0.0`, and pair a device with a one-time six-digit code. Remote requests need `Authorization: Bearer <token>`; remote WebSocket clients pass `?token=`. Device tokens are stored as SHA-256 hashes. Only `/api/health` and `/api/devices/pair` are reachable without a token. Revoking a device invalidates its token immediately. Pairing codes expire after 5 minutes and lock after 12 wrong attempts.
+- **Companion API**: everything the future Android app needs is in the same authenticated API: status/bootstrap, chat and commands, notifications, approvals, task status, selected camera events, and memories. See [docs/API_CONTRACT.md](docs/API_CONTRACT.md). No Android app is included in this release.
+- **Privacy controls**: memory can be disabled; automatic extraction is off by default; snapshots are off by default; retention days control cleanup of events, read notifications, action history, usage records, and snapshots; cloud scene analysis is off by default.
+- **No hidden execution**: there is no unrestricted shell tool. The only script runner uses allowed folders and requires approval by default.
+
+## Resource management and Windows integration
+
+- CPU, memory, disk, battery, JARVIS process usage, uptime, and host details come from `psutil` and refresh every 2 seconds (4 seconds in low-power mode) over WebSocket. There is no busy polling in the UI.
+- On-demand camera mode avoids capture when nobody is watching.
+- Windows-specific paths in the backend:
+  - **Sleep and resume**: a hidden top-level window listens for `WM_POWERBROADCAST`. Suspend pauses vision; resume restores it and logs an event. A wall-clock/monotonic gap check also detects resume if the listener is unavailable. JARVIS never calls `SetThreadExecutionState`, so it does not keep Windows or the display awake.
+  - **Idle detection**: `GetLastInputInfo` returns real OS idle time. Other platforms fall back to last API activity.
+  - **Launch at sign-in**: creates or removes `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\JARVIS`.
+  - **Start minimized / full screen default**: read by the desktop shell when it opens the window.
+  - **System TTS**: uses PowerShell `System.Speech` to write a WAV in `data/tts/`, served by `/api/voice/audio/<file>.wav`.
+
+## Windows desktop bundle
+
+```bat
+build_windows.bat
+```
+
+This installs build dependencies, builds the frontend, and runs PyInstaller with [packaging/jarvis.spec](packaging/jarvis.spec). Output: `dist-windows\JARVIS\JARVIS.exe` plus the `_internal` folder. Keep the whole `JARVIS` folder together. The packaged app reads assets from `_internal` and writes `data\` next to `JARVIS.exe`.
+
+The desktop shell is [desktop/jarvis_desktop.py](desktop/jarvis_desktop.py). It starts uvicorn in a background thread, waits for `/api/health`, and opens a pywebview window. If a JARVIS backend is already running on the port, it reuses it. It uses the preinstalled Edge WebView2 runtime on Windows.
+
+## Project layout
+
+```text
+backend/
+  run.py                     CLI entry point for uvicorn
+  requirements*.txt          Core, voice, hands, desktop, dev, and build extras
+  models/                    yolov8n.onnx, coco.names, MediaPipe task models
+  app/
+    main.py                  FastAPI app, auth middleware, WebSocket, SPA hosting
+    api.py                   REST routes
+    context.py               Service composition root
+    config.py                Paths (source and frozen builds)
+    database.py              SQLite schema and helpers
+    security.py              Fernet vault, token hashing, masking
+    events.py                WebSocket hub
+    settings_defaults.py     Defaults, merge, validation, numeric limits
+    services/
+      assistant.py           Local-first router and chat orchestration
+      ai/                    Gemini, Groq, Ollama adapters and provider manager
+      vision/                Camera service, motion, YOLO detector, MediaPipe hands/pose
+      automation/            Planner, allowlisted tools, executor, permission map
+      memory_service.py      Conversations, memories, notes, search, extraction
+      reminder_service.py    Persistent reminder scheduler
+      notification_service.py Events, notifications, quiet hours, retention
+      search_service.py      Bing results with DuckDuckGo Lite fallback
+      voice_service.py       Whisper transcription and Windows SAPI speech
+      system_monitor.py      Resources, idle policy, sleep/resume listener
+      devices.py             Pairing and device tokens
+      startup.py             Windows Run key registration
+  tests/                     pytest suite (15 tests)
+desktop/jarvis_desktop.py    pywebview shell with browser fallback
+frontend/                    React 19 + TypeScript + Vite dashboard
+  src/pages/                 Dashboard, Environment, Computer, Memory, AI Core, Automation, Settings
+  src/context/AppContext.tsx State, WebSocket, voice, camera engine, approvals
+  src/components/            Layout, AssistantCore, Camera, UI primitives
+docs/                        Original spec, API contract, checklist, screenshots
+packaging/jarvis.spec        PyInstaller spec
+start_jarvis.bat / .sh       Launchers
+build_windows.bat            Windows bundle build
+```
+
+## Verification status
+
+Checked in this Linux development VM:
+
+- Backend pytest suite: **15 passed** (`test_core_flows.py`, `test_security_settings.py`, `test_devices_vision.py`). It covers health/bootstrap, local chat, math, memory, reminders firing, search results with no AI provider, approval reject and approve flows, emergency stop, delete-file path preflight, workflow run, device pairing, API key encryption/masking, settings validation, synthetic-frame motion pipeline, browser-mode implicit start, snapshot privacy gate, and gesture geometry.
+- Real YOLOv8 ONNX inference was run on a downloaded street photo and detected people and a bus with confidences around 0.82–0.88. The test photo is not included in the repository.
+- Motion on synthetic frames reported correct direction (`right`) and positive speed; an identical frame reported no motion.
+- Real web search returned live Bing results for test queries.
+- HTTP API flows: conversations, memories, notes, reminders, workflows, approvals, emergency stop, settings, pairing, and WebSocket hello/ping/notification frames.
+- Remote access was tested against a second bound instance: 403 when disabled, 401 without or with a bad token, 200 for REST and WebSocket with a valid paired token, pairing start refused from a non-local address without a token, then remote access disabled again.
+- API key flow: saving a fake Gemini key encrypted it in SQLite, returned only a masked hint, and never exposed the plaintext; Google rejected the fake key, which confirms real provider verification runs. Clearing the key removed it.
+- Dashboard checked in the cloud Chromium browser: Dashboard, Environment, Computer, Memory, AI Core, Automation, and Settings load without console errors, WebSocket shows LINKED, chat replies appear, a memory can be added, a workflow can be created and run (calculator launch fails cleanly on Linux because no calculator is installed), the pairing code appears, an API key can be saved and removed with confirmation, and settings save. Browser camera start without a camera shows a clear error and returns to camera-off.
+- Backend camera start without hardware returns 503 with a clear message. MediaPipe initialization reports the missing `libEGL.so.1` reason in this VM. Saved snapshots are blocked until enabled, then a real JPEG is returned.
+- `npm run build` (TypeScript check + Vite production build) passes for the frontend.
+- Python syntax check passes for `desktop/jarvis_desktop.py`.
+
+Not verified in this VM — check these on your Windows machine:
+
+- Native pywebview desktop window, `start_jarvis.bat`, `start_jarvis.sh`, and the PyInstaller bundle (`build_windows.bat`). No Windows or desktop session is available here. The bundle build is untested.
+- MediaPipe hand landmarks, gestures, pose, and head movement. MediaPipe cannot initialize here (`libEGL.so.1` is missing), so only gesture-classification geometry is unit tested.
+- Real webcam capture, the MJPEG backend stream, and a real browser webcam session. This VM has no camera.
+- Windows SAPI speech, faster-whisper transcription, browser microphone input, wake word, and spoken replies in a real browser with voices. The cloud headless browser had no microphone or speech voices; TTS failed with a handled error toast.
+- Valid Gemini, Groq, or Ollama replies, AI document summaries, AI web summaries, and cloud scene analysis. No keys and no Ollama server were available here. Only missing-provider and rejected-key paths were tested.
+- Windows app launch/close, closing real apps, typing through PyAutoGUI, PowerShell/batch script execution, and custom apps on Windows.
+- Windows sleep/resume events, OS idle detection, launch-at-startup registry changes, and Windows notifications outside the dashboard.
+- DuckDuckGo Lite fallback path under a live network request. Bing worked; the fallback was not exercised live.
+
+## Known limits and not implemented
+
+- **Screen understanding** is not implemented. JARVIS does not capture or analyze the computer screen.
+- **Browser automation** is limited to opening `http`/`https` URLs in the default browser. Playwright-style clicking, typing, and navigation inside websites are not implemented.
+- **File organizing and window management** are not implemented. File tools cover search, read, recent project, and single-file delete. `close_application` ends matching processes rather than sending a graceful window close.
+- **Email, messaging, purchases, uploads, installs, security changes, and deployments** have permission categories but no tools. Those actions cannot be performed.
+- **Android app** is not built. The companion REST/WebSocket API and pairing are ready for one.
+- **Individual recognition** is not supported. JARVIS never names a person from a camera frame.
+- **Emotion or detailed scene descriptions** come only from an optional cloud model when `privacy.cloud_scene_analysis` is enabled; local vision does not infer emotions or private attributes.
+- **Ollama GPU acceleration** is controlled by Ollama itself. ONNX Runtime uses its default CPU provider here; JARVIS does not bundle CUDA or DirectML.
+- YOLO object classes are the 80 COCO classes. Small or unusual objects may be missed.
+
+## Model credits and licenses
+
+- `backend/models/yolov8n.onnx` and `coco.names`: YOLOv8n exported to ONNX, downloaded from the Hugging Face repository `unileon-robotics/YOLO8-ONNX`. YOLOv8 is by Ultralytics and its model weights are under AGPL-3.0. Review that license before redistributing a closed-source build, or replace this file with a model under a license that suits your distribution.
+- `hand_landmarker.task` and `pose_landmarker_lite.task`: MediaPipe Tasks models from the MediaPipe model gallery. See the MediaPipe model cards for their license terms.
+- Python and JavaScript dependencies keep their own licenses in `.venv` and `frontend/node_modules`.
+
+## Troubleshooting
+
+- **Port 8000 is busy**: stop the other program, or run `python backend/run.py --port 8001` and `python desktop/jarvis_desktop.py --port 8001`. With Vite, update the proxy port in `frontend/vite.config.ts`.
+- **"Frontend build not found" on port 8000**: run `cd frontend && npm run build`, or use the Vite dev server at `http://localhost:3000`.
+- **Browser camera does not open**: browsers require `localhost`, `127.0.0.1`, or HTTPS for camera and microphone access. Allow camera permission in the browser. The cloud preview URL may not have camera access on your device.
+- **Backend camera not found**: close other apps that use the camera, or use Browser webcam. On Windows, check Settings → Privacy → Camera.
+- **MediaPipe error**: run `.venv\Scripts\python.exe -m pip install -r backend\requirements-hands.txt`. On Linux, MediaPipe also needs graphics libraries such as `libegl1` and `libgl1`. The rest of JARVIS works without it.
+- **AI provider unavailable**: add a valid key in AI Core or start Ollama. Use `Refresh all model lists` and pick a model your account can use. JARVIS will not silently substitute another model.
+- **Gemini model not listed**: Google accounts differ in available models. Pick an available model in AI Core. JARVIS reports a fallback in the reply notice when another provider answers instead.
+- **Whisper or SAPI missing**: browser voice is the default. Install `requirements-voice.txt` for Whisper; SAPI needs Windows PowerShell and a desktop audio session.
+- **Speech bubble/toast in a headless browser**: headless browsers often have no speech voices. Use a normal desktop browser for spoken replies.
+
+## Documentation
+
+- [docs/API_CONTRACT.md](docs/API_CONTRACT.md) — REST endpoints, WebSocket frames, payloads, remote auth.
+- [docs/CHECKLIST.md](docs/CHECKLIST.md) — spec requirement checklist with verified/unverified status.
+- [docs/SPEC.md](docs/SPEC.md) — original product specification.
+
+## Screenshots
+
+| Vision console | AI Core |
+| --- | --- |
+| ![Environment page](docs/screenshots/environment.png) | ![AI Core page](docs/screenshots/ai.png) |
+
+| Automation | Memory |
+| --- | --- |
+| ![Automation page](docs/screenshots/automation.png) | ![Memory page](docs/screenshots/memory-added.png) |

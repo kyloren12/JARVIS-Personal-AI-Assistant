@@ -1,0 +1,2 @@
+# Optional hand landmark + pose tracking. MediaPipe wheels are available for Windows and Linux (x86_64).
+mediapipe>=0.10.14
