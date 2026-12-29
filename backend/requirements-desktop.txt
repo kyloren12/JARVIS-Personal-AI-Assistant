@@ -1,0 +1,2 @@
+# Native desktop window. On Windows this uses the built-in Edge WebView2 runtime.
+pywebview>=5.1
